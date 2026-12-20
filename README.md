@@ -27,3 +27,7 @@ POST http://localhost:8888/service-client/api/clients   {"nom":"Salma","age":22}
 GET  http://localhost:8888/service-client/api/clients
 POST http://localhost:8888/service-car/api/cars         {"marque":"Toyota","modele":"Yaris","clientId":1}
 GET  http://localhost:8888/service-car/api/cars
+
+## ScreenShots
+<img width="382" height="325" alt="Capture d&#39;écran 2026-12-20 154013" src="https://github.com/user-attachments/assets/1bf3fba8-8a02-42ba-8eb8-889f0dee2ae1" />
+<img width="360" height="276" alt="Capture d&#39;écran 2026-12-20 154021" src="https://github.com/user-attachments/assets/25c059be-19cd-4b1b-9412-9795606a62fc" />
