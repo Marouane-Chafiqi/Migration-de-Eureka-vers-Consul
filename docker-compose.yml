@@ -1,0 +1,59 @@
+services:
+
+  consul:
+    image: hashicorp/consul:1.20
+    container_name: consul
+    command: agent -dev -client=0.0.0.0
+    ports:
+      - "8500:8500"
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3307:3306"      # 3307 côté PC pour ne pas gêner un MySQL local (3306)
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  service-client:
+    build: ./service-client
+    container_name: service-client
+    depends_on:
+      consul:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+    environment:
+      CONSUL_HOST: consul
+      DB_URL: jdbc:mysql://mysql:3306/clientservicedb?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    ports:
+      - "8081:8081"
+
+  service-car:
+    build: ./service-car
+    container_name: service-car
+    depends_on:
+      consul:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+    environment:
+      CONSUL_HOST: consul
+      DB_URL: jdbc:mysql://mysql:3306/carservicedb?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    ports:
+      - "8082:8082"
+
+  gateway:
+    build: ./gateway
+    container_name: gateway
+    depends_on:
+      - consul
+    environment:
+      CONSUL_HOST: consul
+    ports:
+      - "8888:8888"
